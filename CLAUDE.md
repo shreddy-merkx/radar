@@ -168,6 +168,20 @@ Geräts (`navigator.languages`), sonst Deutsch.
 9. **Das Projekt muss öffentlich bleiben** (siehe Kostengrenze).
 10. **Beim Ändern von `sw.js` oder dem Gerüst die Zahl in `CACHE`
     hochzählen.** Sonst sehen Geräte wochenlang die alte Fassung.
+11. **`defaultOn: false` aus `sources.js` muss ausgewertet werden.** Beim Umzug
+    ins Web war das vergessen worden: Alle 199 Quellen liefen mit, darunter
+    electrive und Electrek mit dem Vermerk „viel Auto". Daher Atzes Beschwerde
+    vom 31.10.2026 („unfassbar viel Autonews"). `DEFAULT_OFF` in `app.js`.
+12. **`isOffTopic` siebt Meldungen ohne Fahrradbezug** — ein Autowort und kein
+    Fahrradwort. Beim Erweitern der Wortlisten **immer erst prüfen, ob das Wort
+    in einem harmlosen anderen steckt**: `auto` in „automatisch" und „Autor",
+    `car` in „Carbon" und „Cargo", `roller` in „Controller", `rad` in „Grad"
+    und „Radio", `giro` in „Girokonto", `cycle` in „recycle".
+    **`van` darf nie wieder in die Autoliste** — van der Poel, van Aert, van
+    Vleuten, Van Duzer: Der Filter hat im Test sofort Radsportvideos
+    weggeworfen. Die Begründungen stehen als Kommentar an den Listen.
+    Die Prüfung liegt als `test-fahrradfilter.mjs` im Projekt:
+    `node test-fahrradfilter.mjs` vor und nach jeder Änderung an den Listen.
 
 ### Fallen
 

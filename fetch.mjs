@@ -20,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { fetchAll } from './rss.mjs';
-import { bundleDuplicates } from './localFilter.js';
+import { bundleDuplicates, isOffTopic } from './localFilter.js';
 import { videoIdOf, videoIntel } from './youtube.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -54,8 +54,26 @@ const { items: fetched, problems, sourcesOk, okIds } = await fetchAll(SOURCES, C
  * über alle Meldungen gegen alle und ist das Teuerste, was Radar rechnet --
  * einmal beim Bauen statt bei jedem Öffnen.
  */
-const items = bundleDuplicates(fetched);
-const gebuendelt = fetched.length - items.length;
+/*
+ * Erst aussortieren, was kein Fahrrad ist.
+ *
+ * Breite Quellen -- Zukunft Mobilität, der ADFC, eine Google-News-Suche --
+ * schreiben über Verkehr, und Verkehr ist zum größten Teil Auto. Die Quelle
+ * deswegen abzuschalten wäre falsch, sie bringt auch die besten
+ * Radverkehrsmeldungen. Also wird die einzelne Meldung geprüft.
+ *
+ * Vor dem Bündeln, damit eine Automeldung nicht als Zweitquelle an einer
+ * Radmeldung hängenbleibt.
+ */
+const fahrrad = [];
+const aussortiert = [];
+for (const item of fetched) {
+  if (isOffTopic(`${item.title} ${item.excerpt}`)) aussortiert.push(item);
+  else fahrrad.push(item);
+}
+
+const items = bundleDuplicates(fahrrad);
+const gebuendelt = fahrrad.length - items.length;
 
 const trimmed = items.slice(0, MAX_ITEMS).map((item) => ({
   ...item,
@@ -120,6 +138,8 @@ const digest = {
   /** Nur die Namen, nicht die vollen Fehlertexte -- die stehen im Protokoll. */
   sourcesFailed: SOURCES.filter((s) => !okIds.includes(s.id)).map((s) => s.name),
   itemsTotal: items.length,
+  /** Wie viele Meldungen als „kein Fahrrad" aussortiert wurden. */
+  offTopic: aussortiert.length,
   /** Wie viele Meldungen beim Bündeln zusammengefasst wurden. */
   bundled: gebuendelt,
   byTopic,
@@ -137,13 +157,27 @@ const kb = (JSON.stringify(digest).length / 1024).toFixed(0);
 log('');
 log(`Fertig in ${seconds}s.`);
 log(`  ${sourcesOk} von ${SOURCES.length} Quellen haben geantwortet`);
-log(`  ${fetched.length} Meldungen gefunden, ${gebuendelt} als Mehrfachmeldung gebündelt`);
+log(`  ${fetched.length} Meldungen gefunden`);
+log(`  ${aussortiert.length} ohne Fahrradbezug aussortiert, ${gebuendelt} als Mehrfachmeldung gebündelt`);
 log(`  ${items.length} übrig, ${trimmed.length} behalten (${kb} KB)`);
 log(`  Rubriken: ${Object.entries(byTopic).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 log(videos
   ? `  Top 10: ${videos.items.length} Videos aus ${videos.checked} geprüften, ` +
     `${statsCount} Kacheln mit Länge und Aufrufen`
   : `  Top 10: ausgelassen${process.env.YOUTUBE_API_KEY ? '' : ' (kein YOUTUBE_API_KEY hinterlegt)'}`);
+
+/*
+ * Was aussortiert wurde, steht im Protokoll. Der Filter ist absichtlich eng
+ * eingestellt, aber er kann danebengreifen -- und ein Fehlgriff fällt sonst
+ * nie auf, weil die Meldung einfach nicht da ist.
+ */
+if (aussortiert.length > 0) {
+  log('');
+  log(`Als „kein Fahrrad" aussortiert (${aussortiert.length}), die ersten ${Math.min(15, aussortiert.length)}:`);
+  for (const item of aussortiert.slice(0, 15)) {
+    log(`  [${item.sourceName}] ${item.title.slice(0, 90)}`);
+  }
+}
 
 if (problems.length > 0) {
   log('');

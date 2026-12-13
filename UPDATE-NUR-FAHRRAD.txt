@@ -1,0 +1,40 @@
+RADAR — nur noch Fahrrad
+========================
+
+SCHRITT 1 — Dateien hochladen
+-----------------------------
+GitHub -> dein Projekt "radar" -> Add file -> Upload files
+Alle Dateien aus diesem Ordner reinziehen. Unten "Commit changes".
+
+SCHRITT 2 — laufen lassen
+-------------------------
+Actions -> "Radar bauen und veroeffentlichen" -> Run workflow.
+Ein bis zwei Minuten warten, bis der Haken gruen ist.
+
+SCHRITT 3 — auf dem iPhone
+--------------------------
+Radar GANZ schliessen (hochwischen und wegwerfen), neu oeffnen.
+
+
+WAS SICH AENDERT
+----------------
+* 74 Quellen, die von Anfang an haetten aus sein sollen, sind jetzt aus.
+  Darunter electrive und Electrek -- in der Quellenliste stand bei beiden
+  seit jeher der Vermerk "viel Auto". Beim Umzug ins Web wurde dieses
+  Feld nie ausgewertet. Das war der Hauptgrund.
+  Was DU selbst abgeschaltet hattest, bleibt abgeschaltet.
+  Zurueckholen: Einstellungen -> Quellen -> "alles an".
+
+* Jede einzelne Meldung wird geprueft. Enthaelt sie ein eindeutiges
+  Autowort und kein einziges Fahrradwort, fliegt sie raus.
+  "Autofahrer ueberholt Radfahrer"  -> bleibt
+  "Tesla senkt die Preise"          -> fliegt raus
+
+* Unten auf der Seite steht, wie viele Meldungen aussortiert wurden.
+
+
+FALLS DOCH ETWAS FEHLT
+----------------------
+Actions -> letzter Lauf -> Schritt "Feeds abrufen" aufklappen.
+Dort stehen die ersten 15 aussortierten Ueberschriften im Klartext.
+Steht da etwas, das eigentlich hingehoert: Zeile herschicken.

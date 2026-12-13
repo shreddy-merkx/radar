@@ -48,6 +48,49 @@ Eigenname.
 
 ---
 
+## Nur Fahrrad
+
+Radar hat eine Zeit lang auffällig viele Automeldungen gezeigt. Dahinter
+steckten zwei Dinge.
+
+**Erstens ein Fehler.** In der Quellenliste sind 74 Quellen als „erst mal aus"
+markiert — englische Zweitausgaben, Herstellerkanäle, sehr breite Feeds. Zwei
+davon tragen dort seit jeher den Vermerk *„viel Auto"*: electrive und Electrek.
+Beim Umzug von der alten App ins Web ist dieses Feld nie ausgewertet worden.
+Alle 199 Quellen liefen mit, von Anfang an. Das ist repariert; die 74 sind
+wieder aus. Was du selbst abgeschaltet hattest, bleibt abgeschaltet, und über
+**Einstellungen → Quellen → alles an** holst du sie jederzeit zurück.
+
+**Zweitens etwas, das sich nicht abschalten lässt.** Breite Quellen wie Zukunft
+Mobilität, der ADFC oder eine Google-News-Suche schreiben über Verkehr, und
+Verkehr ist zum größten Teil Auto. Diese Quellen zu streichen wäre falsch — sie
+bringen auch die besten Radverkehrsmeldungen. Deshalb wird jetzt nicht die
+Quelle gesiebt, sondern die einzelne Meldung.
+
+Die Regel ist bewusst eng: Aussortiert wird nur, was ein eindeutiges Autowort
+enthält **und kein einziges Fahrradwort**.
+
+| Meldung | |
+|---|---|
+| „Autofahrer überholt Radfahrer zu eng — Urteil" | bleibt |
+| „Fahrradträger fürs Auto im Vergleichstest" | bleibt |
+| „Pogačar gewinnt die 14. Etappe" | bleibt |
+| „Tesla senkt die Preise für das Model Y" | fliegt raus |
+| „Deutschlandticket wird teurer" | fliegt raus |
+| „MotoGP: Marquez gewinnt in Valencia" | fliegt raus |
+
+Unten auf der Seite steht, wie viele Meldungen aussortiert wurden. Und unter
+**Actions** → letzter Lauf → *Feeds abrufen* stehen die ersten fünfzehn davon
+mit Überschrift — wenn dort einmal etwas steht, das eigentlich hingehört,
+schick die Zeile her, dann fliegt ein Wort aus der Liste.
+
+> Beim Testen hat der Filter prompt Videos von **Ryan Van Duzer** und **Bas van
+> Steenbergen** weggeworfen: „van" stand als Fahrzeug in der Wortliste, und im
+> Radsport heißt die halbe Startliste so — van der Poel, van Aert, van Vleuten.
+> Das Wort ist wieder raus.
+
+---
+
 ## Was Radar jetzt anders macht
 
 Eine Runde Selbstkritik, umgesetzt. Das Wichtigste zuerst:

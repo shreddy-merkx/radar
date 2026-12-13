@@ -6,7 +6,7 @@
  * Quellen und Alter, mischen, anzeigen. So wirkt jede Einstellung sofort,
  * ohne auf den nächsten Lauf zu warten.
  */
-import { mixDigest, toDigestItem } from './localFilter.js';
+import { isOffTopic, mixDigest, toDigestItem } from './localFilter.js';
 import { SOURCES, TOPICS, TOPIC_BY_ID } from './sources.js';
 import {
   COMPILED_ON, countdownLabel, formatRange, groupByMonth,
@@ -28,8 +28,28 @@ const SEEN_LIMIT = 500;
  */
 const VISIT_GAP_MS = 45 * 60 * 1000;
 
+/*
+ * Quellen, die beim ersten Start aus sind.
+ *
+ * In `sources.js` steht an 74 Quellen `defaultOn: false` -- englische
+ * Zweitausgaben, Herstellerkanäle, sehr breite Feeds. Zwei davon tragen dort
+ * ausdrücklich den Vermerk „viel Auto": electrive und Electrek.
+ *
+ * Beim Umzug von der alten App ins Web ist dieses Feld schlicht nie
+ * ausgewertet worden. Dadurch liefen alle 199 Quellen von Anfang an mit, und
+ * genau daher kamen die Automeldungen. Das hier ist die Reparatur.
+ */
+const DEFAULT_OFF = SOURCES.filter((s) => s.defaultOn === false).map((s) => s.id);
+
 const DEFAULTS = {
-  off: [],          // ausgeschaltete Quellen (nur die Ausnahmen speichern)
+  off: DEFAULT_OFF, // ausgeschaltete Quellen (nur die Ausnahmen speichern)
+  /*
+   * Merkzeichen für die einmalige Reparatur unten in `load()`. Steht es schon
+   * beim ersten Start drin, läuft die Reparatur bei einer Neuinstallation nie
+   * -- sonst würde sie nach jedem „alles an" beim nächsten Öffnen 74 Quellen
+   * wieder abschalten.
+   */
+  defaultsFixed: true,
   maxItems: 30,
   maxAgeDays: 3,
   filter: 'all',
@@ -77,13 +97,26 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...DEFAULTS, ...migrate() };
     const parsed = JSON.parse(raw);
-    return {
+    const settings = {
       ...DEFAULTS,
       ...parsed,
       off: Array.isArray(parsed.off) ? parsed.off : [],
       saved: Array.isArray(parsed.saved) ? parsed.saved : [],
       seen: Array.isArray(parsed.seen) ? parsed.seen : [],
     };
+    /*
+     * Einmalig nachziehen, was von Anfang an hätte aus sein sollen.
+     *
+     * Vereinigung statt Ersetzen: Was jemand selbst abgeschaltet hat, bleibt
+     * abgeschaltet. Es kommt nur hinzu, was nie hätte laufen dürfen. Das
+     * Merkzeichen sorgt dafür, dass die Reparatur genau einmal greift -- wer
+     * danach „alles an" drückt, bekommt auch alles an.
+     */
+    if (!parsed.defaultsFixed) {
+      settings.off = [...new Set([...settings.off, ...DEFAULT_OFF])];
+      settings.defaultsFixed = true;
+    }
+    return settings;
   } catch {
     // Privater Modus, volle Ablage, abgelehnte Berechtigung: Einstellungen
     // sind Komfort. Ohne sie läuft die App mit den Standardwerten weiter.
@@ -100,7 +133,8 @@ function migrate() {
     const old = JSON.parse(localStorage.getItem('radar.settings.v3') ?? 'null');
     if (!old) return {};
     return {
-      off: Array.isArray(old.off) ? old.off : [],
+      off: [...new Set([...(Array.isArray(old.off) ? old.off : []), ...DEFAULT_OFF])],
+      defaultsFixed: true,
       maxItems: old.maxItems ?? DEFAULTS.maxItems,
       maxAgeDays: old.maxAgeDays ?? DEFAULTS.maxAgeDays,
       top: old.top !== false,
@@ -277,6 +311,12 @@ function pool({ ignoreAge = false } = {}) {
     if (!item) continue;
     // Riemen behält sein längeres Gedächtnis, siehe localFilter.js.
     if (item.topic !== 'belt' && item.publishedAt !== null && item.publishedAt < cutoff) continue;
+    /*
+     * Auch hier noch einmal sieben, obwohl fetch.mjs das längst getan hat:
+     * Auf dem Gerät liegt oft noch ein älterer Stand im Zwischenspeicher, und
+     * der soll sofort sauber sein, nicht erst nach dem nächsten Lauf.
+     */
+    if (isOffTopic(`${item.title} ${item.excerpt ?? ''}`)) continue;
     const ready = toDigestItem(item, stamp);
     // Zweitquellen, die selbst abgeschaltet sind, stehen nicht in der Zeile.
     ready.also = (ready.also ?? []).filter((a) => isOn(a.sourceId));
@@ -657,6 +697,11 @@ function renderColophon() {
   const parts = [t('colophon', { sources: SOURCES.length, topics: TOPICS.length })];
   if (digest?.sourcesFailed?.length) {
     parts.push(t('colophonFailed', { n: digest.sourcesFailed.length, total: digest.sourcesTotal }));
+  }
+  // Sichtbar machen, dass gesiebt wird. Sonst sieht niemand den Unterschied
+  // zwischen „es kam nichts" und „es wurde aussortiert".
+  if (digest?.offTopic > 0) {
+    parts.push(t('colophonOffTopic', { n: digest.offTopic }));
   }
   $('colophon').innerHTML = parts.map(esc).join('<br>');
 }

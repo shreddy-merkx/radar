@@ -53,6 +53,7 @@ const STRINGS = {
     releaseToRefresh: 'Loslassen zum Aktualisieren',
     colophon: '{sources} Quellen · {topics} Rubriken · sortiert auf dem Gerät',
     colophonFailed: '{n} Quellen waren beim letzten Einsammeln stumm — bei {total} ist das normal.',
+    colophonOffTopic: '{n} Meldungen ohne Fahrradbezug aussortiert — Radar zeigt nur Fahrrad.',
 
     justNow: 'gerade eben',
     minutesAgo: 'vor {n} Min.',
@@ -169,6 +170,7 @@ const STRINGS = {
     releaseToRefresh: 'Release to refresh',
     colophon: '{sources} sources · {topics} sections · sorted on your device',
     colophonFailed: '{n} sources were silent at the last collection — with {total} that is normal.',
+    colophonOffTopic: '{n} stories filtered out as not about bikes — Radar shows bikes only.',
 
     justNow: 'just now',
     minutesAgo: '{n} min ago',
@@ -285,6 +287,7 @@ const STRINGS = {
     releaseToRefresh: 'Loslaten om te vernieuwen',
     colophon: '{sources} bronnen · {topics} rubrieken · gesorteerd op je toestel',
     colophonFailed: '{n} bronnen zwegen bij de laatste ronde — bij {total} is dat normaal.',
+    colophonOffTopic: '{n} berichten eruit gefilterd die niet over fietsen gaan — Radar toont alleen fiets.',
 
     justNow: 'zojuist',
     minutesAgo: '{n} min geleden',
@@ -401,6 +404,7 @@ const STRINGS = {
     releaseToRefresh: 'Relâcher pour actualiser',
     colophon: '{sources} sources · {topics} rubriques · trié sur votre appareil',
     colophonFailed: '{n} sources sont restées muettes lors de la dernière collecte — sur {total}, c’est normal.',
+    colophonOffTopic: '{n} articles écartés car sans rapport avec le vélo — Radar ne montre que du vélo.',
 
     justNow: 'à l’instant',
     minutesAgo: 'il y a {n} min',
@@ -517,6 +521,7 @@ const STRINGS = {
     releaseToRefresh: 'Rilascia per aggiornare',
     colophon: '{sources} fonti · {topics} sezioni · ordinate sul tuo dispositivo',
     colophonFailed: '{n} fonti non hanno risposto nell’ultima raccolta — su {total} è normale.',
+    colophonOffTopic: '{n} notizie scartate perché non riguardano la bici — Radar mostra solo bici.',
 
     justNow: 'proprio ora',
     minutesAgo: '{n} min fa',
@@ -633,6 +638,7 @@ const STRINGS = {
     releaseToRefresh: 'Բաց թողեք՝ թարմացնելու համար',
     colophon: '{sources} աղբյուր · {topics} բաժին · դասավորված ձեր սարքում',
     colophonFailed: 'Վերջին հավաքման ժամանակ {n} աղբյուր լուռ մնաց — {total}-ի դեպքում դա բնական է։',
+    colophonOffTopic: '{n} լուր հանվել է՝ հեծանիվի հետ կապ չունենալու պատճառով։ Radar-ը ցույց է տալիս միայն հեծանիվ։',
 
     justNow: 'հենց նոր',
     minutesAgo: '{n} րոպե առաջ',

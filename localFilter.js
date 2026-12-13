@@ -162,6 +162,157 @@ export function mentionsBelt(text        )          {
   return BELT_TERMS.some((term) => haystack.includes(term));
 }
 
+
+/* ------------------------------------------------- Kein Fahrrad, kein Radar
+
+   Atze am 31.10.2026: „Die App zeigt unfassbar viel Autonews. Das ist falsch.
+   Ich brauche ausschließlich Fahrradnews."
+
+   Zwei Ursachen. Die eine war ein Fehler in der App (Quellen, die absichtlich
+   aus sein sollten, liefen trotzdem mit -- siehe app.js). Die andere ist
+   unvermeidbar: Breite Quellen wie Zukunft Mobilität, der ADFC oder eine
+   Google-News-Suche schreiben über Verkehr, und Verkehr ist zum größten Teil
+   Auto. Die Quelle deswegen abzuschalten wäre falsch -- sie bringt auch die
+   besten Radverkehrsmeldungen.
+
+   Also wird nicht die Quelle gesiebt, sondern die einzelne Meldung.
+
+   Die Regel ist bewusst eng: Aussortiert wird nur, was ein eindeutiges
+   Autowort enthält **und kein einziges Fahrradwort**. Alles andere bleibt.
+
+   - „Autofahrer überholt Radfahrer zu eng"        -> bleibt (Radfahrer)
+   - „Neue Förderung für Lastenräder"              -> bleibt (Lastenräder)
+   - „Pogacar gewinnt die 14. Etappe"              -> bleibt (kein Autowort)
+   - „Tesla senkt Preise für das Model Y"          -> fliegt raus
+   - „Deutschlandticket wird teurer"               -> fliegt raus
+
+   Lieber eine Automeldung zu viel durchlassen als eine Radmeldung
+   wegzuwerfen. Deshalb steht im Protokoll des Einsammelns, was aussortiert
+   wurde -- wer dort etwas Falsches findet, streicht hier ein Wort.
+*/
+
+/**
+ * Eindeutige Autowörter. Jedes steht in \b…\b, sucht also ganze Wörter:
+ * sonst steckt „auto" in „automatisch", „roller" in „controller" und „car"
+ * in „carbon" -- und der Filter würde genau die Technikmeldungen wegwerfen,
+ * um die es hier geht.
+ */
+const MOTOR_WORDS = [
+  // Fahrzeug und Antrieb
+  'auto', 'autos', 'pkw', 'lkw', 'suv', 'limousine', 'kombi',
+  'verbrenner', 'diesel', 'benzin', 'benziner', 'hybridauto',
+  'elektroauto', 'elektroautos', 'e-auto', 'e-autos', 'elektrofahrzeug',
+  'car', 'cars', 'truck', 'trucks', 'sedan', 'minivan',
+  /*
+   * `van` stand hier und musste wieder raus. Im Radsport heißt die halbe
+   * Startliste so: van der Poel, van Aert, van Vleuten, van Baarle, van
+   * Steenbergen, Van Duzer. Der Filter hat im Test prompt Videos von Ryan Van
+   * Duzer und Bas van Steenbergen weggeworfen. Nie wieder aufnehmen.
+   */
+  // Umfeld
+  'autobahn', 'autoverkehr', 'autoindustrie', 'autohersteller', 'autohaus',
+  'autofahrer', 'autofahrerin', 'autobauer', 'autogipfel', 'dienstwagen',
+  'führerschein', 'kfz', 'tüv', 'ladesäule', 'ladesäulen', 'tankstelle',
+  'motorist', 'motorists', 'motorway', 'highway', 'freeway', 'carpark',
+  // Marken
+  'tesla', 'volkswagen', 'vw', 'bmw', 'mercedes', 'porsche', 'audi', 'opel',
+  'toyota', 'hyundai', 'stellantis', 'rivian', 'cupra', 'skoda', 'škoda',
+  // Motorisierte Zweiräder und Roller
+  'motorrad', 'motorräder', 'motorcycle', 'moped', 'mofa', 'roller',
+  'e-scooter', 'escooter', 'tretroller', 'scooter', 'scooters',
+  // Motorsport
+  'formel 1', 'formula 1', 'motogp', 'nascar', 'rallye',
+  // Öffentlicher Verkehr -- auch das ist keine Fahrradnachricht
+  'öpnv', 'straßenbahn', 'nahverkehr', 'deutschlandticket',
+];
+
+/**
+ * Fahrradwörter, Teil 1: Wortbestandteile.
+ *
+ * Deutsch setzt zusammen. „Fahrradträger", „Mountainbike", „Radwegebau" --
+ * eine Suche nach ganzen Wörtern findet davon keines. Diese Liste wird
+ * deshalb als Wortbestandteil gesucht, und jeder Eintrag ist daraufhin
+ * ausgesucht, dass er in keinem harmlosen anderen Wort steckt.
+ *
+ * Nicht aufgenommen, weil sie als Bestandteil danebengreifen:
+ *   `rad`    -- steckt in Grad, Radio, Konrad, radikal. Steht unten.
+ *   `giro`   -- steckt in Girokonto. Steht unten.
+ *   `uci`    -- steckt in crucial. Steht unten.
+ *   `cycle`  -- steckt in recycle. Nur `cycling`, `cyclist`, `bicycle`.
+ */
+const BIKE_PARTS = [
+  'fahrrad', 'radfahr', 'radweg', 'radverkehr', 'radsport', 'radrenn',
+  'radtour', 'radreise', 'radschnellweg', 'radentscheid', 'radler',
+  'radprofi', 'radteam', 'radstation', 'radstreifen',
+  'rennrad', 'lastenrad', 'laufrad', 'leihrad', 'liegerad', 'faltrad',
+  'hollandrad', 'tourenrad', 'stadtrad', 'kinderrad', 'trekkingrad',
+  'bike', 'pedelec', 'velo', 'vélo', 'mountainbik',
+  'cycling', 'cyclist', 'bicycle', 'bicicleta', 'fiets',
+  'gravel', 'peloton', 'downhill', 'enduro', 'singletrack',
+  'tour de france', 'worldtour', 'etappe',
+  'schaltung', 'tretlager', 'kettenblatt', 'sattelstütze', 'federgabel',
+  'schutzblech', 'gepäckträger', 'nabendynamo',
+];
+
+/**
+ * Fahrradwörter, Teil 2: nur als ganzes Wort. Siehe oben, warum.
+ */
+const BIKE_WORDS = ['rad', 'räder', 'rads', 'rades', 'mtb', 'uci', 'giro', 'vuelta'];
+
+/**
+ * Autowörter, Teil 2: Wortbestandteile.
+ *
+ * Auch die Autoseite setzt zusammen -- „Carsharing", „Dienstwagenregelung",
+ * „Verbrennungsmotor". Nach ganzen Wörtern zu suchen findet davon keines.
+ * `car` steht hier bewusst **nicht** als Bestandteil: es steckt in Carbon und
+ * Cargo, also in zwei der wichtigsten Fahrradwörter überhaupt.
+ */
+const MOTOR_PARTS = [
+  'carsharing', 'car-sharing', 'carpool', 'carport', 'ride-hailing',
+  'dienstwagen', 'firmenwagen', 'geländewagen', 'lieferwagen',
+  'verbrennungsmotor', 'elektroauto', 'hybridantrieb', 'abgasnorm',
+  'parkhaus', 'parkplatzpflicht', 'tempolimit', 'maut',
+];
+
+/**
+ * „Auto" als Wortanfang -- und zwar ausgerechnet das ist heikel. „Autokäufer",
+ * „Autozulieferer", „Autogipfel" sollen greifen; „automatisch", „autonom" und
+ * „Autor" dürfen es auf keinen Fall. Deshalb der Ausschluss dahinter.
+ *
+ * Mit `r` fällt auch „Autorennen" durch das Raster. Das ist der Preis dafür,
+ * dass „Autor" und „Autorität" nicht jede zweite Meldung aussortieren --
+ * und Autorennen stehen in Fahrradfeeds ohnehin so gut wie nie.
+ */
+const AUTO_PREFIX = /(?<![\p{L}\p{N}])auto(?!mat|nom|r|biograf|didakt|fokus|gramm|klav|suggest)/iu;
+
+/** Ein Wort als ganzes Wort suchen -- einmal gebaut, nicht bei jeder Meldung. */
+function wordList(words             )         {
+  const escaped = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  // Unicode-Grenzen von Hand: \b kennt ä, ö, ü und ß nicht als Buchstaben.
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+}
+
+const MOTOR_WORD_RE = wordList(MOTOR_WORDS);
+const MOTOR_PART_RE = new RegExp(
+  MOTOR_PARTS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'iu');
+const BIKE_WORD_RE = wordList(BIKE_WORDS);
+const BIKE_PART_RE = new RegExp(
+  BIKE_PARTS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'iu');
+
+/**
+ * Gehört diese Meldung nicht auf eine Fahrrad-Frontpage?
+ *
+ * Nur wahr, wenn ein Autowort vorkommt und kein Fahrradwort.
+ */
+export function isOffTopic(text        )          {
+  const haystack = String(text ?? '');
+  const motor = MOTOR_WORD_RE.test(haystack)
+    || MOTOR_PART_RE.test(haystack)
+    || AUTO_PREFIX.test(haystack);
+  if (!motor) return false;
+  return !BIKE_PART_RE.test(haystack) && !BIKE_WORD_RE.test(haystack);
+}
+
 /** Standardsätze, die CMS an jeden Feed-Text hängen. */
 const BOILERPLATE = [
   /Der Beitrag\s.*?erschien zuerst auf.*$/i,
