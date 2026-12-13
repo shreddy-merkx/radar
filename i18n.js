@@ -35,7 +35,7 @@ const STRINGS = {
     badgeNew: 'NEU',
 
     staleTitle: 'Stand von vor {age}',
-    staleBody: 'Normalerweise wird alle 30 Minuten nachgeladen. Wenn das länger so bleibt, steht die Aktualisierung bei GitHub still — einmal „Run workflow" drücken weckt sie.',
+    staleBody: 'Normalerweise wird alle zwei Stunden nachgeladen. Wenn das länger so bleibt, steht die Aktualisierung bei GitHub still — einmal „Run workflow" drücken weckt sie.',
     ageHours: '{n} Stunden',
     ageDay: '1 Tag',
     ageDays: '{n} Tagen',
@@ -152,7 +152,7 @@ const STRINGS = {
     badgeNew: 'NEW',
 
     staleTitle: 'Last updated {age} ago',
-    staleBody: 'Normally this refreshes every 30 minutes. If it stays this way, the update job on GitHub has stopped — pressing "Run workflow" once wakes it up.',
+    staleBody: 'Normally this refreshes every two hours. If it stays this way, the update job on GitHub has stopped — pressing "Run workflow" once wakes it up.',
     ageHours: '{n} hours',
     ageDay: '1 day',
     ageDays: '{n} days',
@@ -269,7 +269,7 @@ const STRINGS = {
     badgeNew: 'NIEUW',
 
     staleTitle: 'Stand van {age} geleden',
-    staleBody: 'Normaal wordt er elke 30 minuten bijgewerkt. Blijft dit zo, dan ligt de update bij GitHub stil — één keer op „Run workflow" drukken start hem weer.',
+    staleBody: 'Normaal wordt er om de twee uur bijgewerkt. Blijft dit zo, dan ligt de update bij GitHub stil — één keer op „Run workflow" drukken start hem weer.',
     ageHours: '{n} uur',
     ageDay: '1 dag',
     ageDays: '{n} dagen',
@@ -386,7 +386,7 @@ const STRINGS = {
     badgeNew: 'NOUVEAU',
 
     staleTitle: 'Données d’il y a {age}',
-    staleBody: 'Normalement, la mise à jour a lieu toutes les 30 minutes. Si cela persiste, le processus sur GitHub est arrêté — appuyer une fois sur « Run workflow » le relance.',
+    staleBody: 'Normalement, la mise à jour a lieu toutes les deux heures. Si cela persiste, le processus sur GitHub est arrêté — appuyer une fois sur « Run workflow » le relance.',
     ageHours: '{n} heures',
     ageDay: '1 jour',
     ageDays: '{n} jours',
@@ -503,7 +503,7 @@ const STRINGS = {
     badgeNew: 'NUOVO',
 
     staleTitle: 'Dati di {age} fa',
-    staleBody: 'Di norma l’aggiornamento avviene ogni 30 minuti. Se la situazione persiste, il processo su GitHub è fermo — basta premere una volta «Run workflow» per riavviarlo.',
+    staleBody: 'Di norma l’aggiornamento avviene ogni due ore. Se la situazione persiste, il processo su GitHub è fermo — basta premere una volta «Run workflow» per riavviarlo.',
     ageHours: '{n} ore',
     ageDay: '1 giorno',
     ageDays: '{n} giorni',
@@ -620,7 +620,7 @@ const STRINGS = {
     badgeNew: 'ՆՈՐ',
 
     staleTitle: '{age} առաջվա տվյալներ',
-    staleBody: 'Սովորաբար թարմացումը կատարվում է ամեն 30 րոպեն մեկ։ Եթե այսպես մնա, GitHub-ի գործընթացը կանգ է առել — մեկ անգամ սեղմեք «Run workflow», և այն կվերսկսվի։',
+    staleBody: 'Սովորաբար թարմացումը կատարվում է ամեն երկու ժամ մեկ։ Եթե այսպես մնա, GitHub-ի գործընթացը կանգ է առել — մեկ անգամ սեղմեք «Run workflow», և այն կվերսկսվի։',
     ageHours: '{n} ժամ',
     ageDay: '1 օր',
     ageDays: '{n} օր',
