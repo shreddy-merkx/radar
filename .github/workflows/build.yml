@@ -36,10 +36,10 @@ jobs:
 
     steps:
       - name: Projekt holen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Node einrichten
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
@@ -60,10 +60,10 @@ jobs:
         run: rm -rf node_modules .git
 
       - name: Pages vorbereiten
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Seite hochladen
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           # Alles im Projekt. Die App liegt bewusst flach im Hauptverzeichnis:
           # Beim Hochladen über die GitHub-Webseite gehen Unterordner leicht
@@ -74,4 +74,4 @@ jobs:
 
       - name: Veröffentlichen
         id: veroeffentlichen
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
