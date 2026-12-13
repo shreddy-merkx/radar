@@ -1,11 +1,20 @@
 name: Radar bauen und veröffentlichen
 
 on:
-  # Alle 30 Minuten. Bewusst nicht zur vollen Stunde: Dann starten weltweit
-  # zigtausend Abläufe gleichzeitig und GitHub schiebt die Warteschlange vor
-  # sich her. Sieben nach und siebenunddreißig nach ist es ruhiger.
+  # Alle zwei Stunden.
+  #
+  # Hier stand einmal alle 30 Minuten. Das klang nach mehr und war weniger:
+  # GitHub stellt für kostenlose öffentliche Projekte nur begrenzt Rechner
+  # bereit und darf zeitgesteuerte Abläufe verzögern oder ganz ausfallen
+  # lassen. Wer alle halbe Stunde anklopft, fliegt dabei zuerst raus. Im
+  # Dezember 2026 kam davon noch etwa ein Lauf pro Tag durch, danach neun
+  # Tage gar keiner mehr -- die App zeigte neun Tage alte Nachrichten.
+  #
+  # Zwölf Läufe, die wirklich stattfinden, sind mehr wert als
+  # achtundvierzig, von denen einer durchkommt. Minute 23 statt 0: Zur
+  # vollen Stunde starten weltweit zigtausend Abläufe gleichzeitig.
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '23 */2 * * *'
 
   # Jede Änderung am Code veröffentlicht sofort neu.
   push:
